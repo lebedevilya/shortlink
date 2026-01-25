@@ -4,6 +4,8 @@ ShortLink is a URL shortening service built with Ruby on Rails. It provides a
 minimal UI plus a JSON API for encoding and decoding URLs. Short links are
 persisted in SQLite so they survive restarts.
 
+![Uploading image.png…]()
+
 ## API
 
 `POST /encode`
