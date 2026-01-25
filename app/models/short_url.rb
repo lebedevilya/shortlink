@@ -46,6 +46,10 @@ class ShortUrl < ApplicationRecord
     update_columns(discarded_at: timestamp, updated_at: Time.current)
   end
 
+  def discarded?
+    discarded_at.present?
+  end
+
   private
 
   def assign_short_code

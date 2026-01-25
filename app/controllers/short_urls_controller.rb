@@ -38,23 +38,25 @@ class ShortUrlsController < ApplicationController
   private
 
   def render_success(short_url)
-    payload = {
+    @result = {
       url: short_url.original_url,
       short_url: full_short_url(short_url.short_code),
       expires_at: short_url.expires_at&.iso8601
     }
 
     respond_to do |format|
-      format.json { render json: payload }
-      format.html do
-        @result = payload
-        render :index, status: :ok
-      end
+      format.turbo_stream { render action_name }
+      format.json { render json: @result }
+      format.html { render :index, status: :ok }
     end
   end
 
   def render_error(message, status: :unprocessable_entity)
     respond_to do |format|
+      format.turbo_stream do
+        @error_message = message
+        render "error", status: status
+      end
       format.json { render json: { error: message }, status: status }
       format.html do
         flash.now[:alert] = message

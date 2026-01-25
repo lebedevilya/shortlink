@@ -1,4 +1,4 @@
-<div class="relative space-y-12" data-controller="shortener">
+<div class="relative space-y-12">
   <header class="max-w-2xl space-y-6">
     <p class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-amber-200 shadow-lg">
       ShortLink
@@ -20,59 +20,36 @@
   <div class="grid gap-8 lg:grid-cols-2">
     <section class="rounded-3xl border border-slate-200 bg-white/90 p-8 shadow-xl backdrop-blur">
       <h2 class="text-2xl font-semibold text-slate-900">Encode</h2>
-      <form class="mt-6 space-y-4" data-action="submit->shortener#encode">
-        <label class="text-sm font-semibold text-slate-600" for="encode-url">Original URL</label>
-        <input
-          id="encode-url"
-          name="url"
-          type="url"
-          placeholder="https://example.com/launch"
-          required
-          class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm transition focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60"
-        >
-        <label class="text-sm font-semibold text-slate-600" for="encode-expiration">Expiration</label>
-        <select
-          id="encode-expiration"
-          name="expires_in_days"
-          class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm transition focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60"
-        >
-          <option value="30" selected>1 month</option>
-          <option value="90">3 months</option>
-          <option value="365">1 year</option>
-          <option value="never">Never</option>
-        </select>
-        <button type="submit" class="w-full rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold uppercase tracking-widest text-amber-100 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl">
-          Shorten
-        </button>
-      </form>
-      <div class="mt-6 min-h-[72px] rounded-2xl border border-slate-100 bg-amber-50/70 p-4 text-sm text-slate-700 break-words" data-shortener-target="encodeResult">
-        <% if @result %>
-          <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">Short URL</p>
-          <a class="mt-2 block max-w-full break-words whitespace-normal text-base font-semibold text-slate-900" href="<%= @result[:short_url] %>" target="_blank" rel="noopener"><%= @result[:short_url] %></a>
-          <p class="mt-2 text-xs text-slate-500">
-            Expires: <%= @result[:expires_at] ? Time.iso8601(@result[:expires_at]).strftime("%b %d, %Y") : "Never" %>
-          </p>
-        <% end %>
-      </div>
+      <%= form_with url: encode_path, method: :post, class: "mt-6 space-y-4" do |f| %>
+        <%= f.label :url, "Original URL", class: "text-sm font-semibold text-slate-600" %>
+        <%= f.url_field :url, placeholder: "https://example.com/launch", required: true, class: "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm transition focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60" %>
+        
+        <%= f.label :expires_in_days, "Expiration", class: "text-sm font-semibold text-slate-600" %>
+        <div class="relative">
+          <%= f.select :expires_in_days, [["1 month", "30"], ["3 months", "90"], ["1 year", "365"], ["Never", "never"]], { selected: "30" }, class: "w-full appearance-none rounded-2xl border border-slate-200 bg-white px-4 py-3 pr-10 text-base text-slate-900 shadow-sm transition focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60" %>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </div>
+        </div>
+        
+        <%= f.button "Shorten", class: "w-full rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold uppercase tracking-widest text-amber-100 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl" %>
+      <% end %>
+      
+      <div id="encode_result" class="mt-6 min-h-[72px]"></div>
     </section>
 
     <section class="rounded-3xl border border-slate-200 bg-white/90 p-8 shadow-xl backdrop-blur">
       <h2 class="text-2xl font-semibold text-slate-900">Decode</h2>
-      <form class="mt-6 space-y-4" data-action="submit->shortener#decode">
-        <label class="text-sm font-semibold text-slate-600" for="decode-url">Short URL</label>
-        <input
-          id="decode-url"
-          name="short_url"
-          type="text"
-          placeholder="https://short.est/GeAi9K"
-          required
-          class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm transition focus:border-sky-400 focus:outline-none focus:ring-4 focus:ring-sky-200/60"
-        >
-        <button type="submit" class="w-full rounded-2xl border-2 border-slate-900 px-5 py-3 text-sm font-semibold uppercase tracking-widest text-slate-900 transition hover:-translate-y-0.5 hover:bg-slate-900 hover:text-amber-100">
-          Decode
-        </button>
-      </form>
-      <div class="mt-6 min-h-[72px] rounded-2xl border border-slate-100 bg-sky-50/70 p-4 text-sm text-slate-700 break-words" data-shortener-target="decodeResult"></div>
+      <%= form_with url: decode_path, method: :post, class: "mt-6 space-y-4" do |f| %>
+        <%= f.label :short_url, "Short URL", class: "text-sm font-semibold text-slate-600" %>
+        <%= f.text_field :short_url, placeholder: "https://short.est/GeAi9K", required: true, class: "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm transition focus:border-sky-400 focus:outline-none focus:ring-4 focus:ring-sky-200/60" %>
+        
+        <%= f.button "Decode", class: "w-full rounded-2xl border-2 border-slate-900 px-5 py-3 text-sm font-semibold uppercase tracking-widest text-slate-900 transition hover:-translate-y-0.5 hover:bg-slate-900 hover:text-amber-100" %>
+      <% end %>
+      
+      <div id="decode_result" class="mt-6 min-h-[72px]"></div>
     </section>
   </div>
 </div>
