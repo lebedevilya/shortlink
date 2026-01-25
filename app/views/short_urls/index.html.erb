@@ -1,0 +1,78 @@
+<div class="relative space-y-12" data-controller="shortener">
+  <header class="max-w-2xl space-y-6">
+    <p class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold uppercase tracking-[0.3em] text-amber-200 shadow-lg">
+      ShortLink
+    </p>
+    <h1 class="text-4xl font-bold leading-tight text-slate-900 sm:text-5xl md:text-6xl font-['Fraunces']">
+      Turn long URLs into tiny, trusted links.
+    </h1>
+    <p class="text-lg text-slate-700">
+      Drop a URL, get a short link. Decode it just as fast. Built for speed, not fluff.
+    </p>
+  </header>
+
+  <% if flash.now[:alert] %>
+    <div class="rounded-2xl border border-amber-300 bg-amber-100/80 px-4 py-3 text-sm font-semibold text-slate-900">
+      <%= flash.now[:alert] %>
+    </div>
+  <% end %>
+
+  <div class="grid gap-8 lg:grid-cols-2">
+    <section class="rounded-3xl border border-slate-200 bg-white/90 p-8 shadow-xl backdrop-blur">
+      <h2 class="text-2xl font-semibold text-slate-900">Encode</h2>
+      <form class="mt-6 space-y-4" data-action="submit->shortener#encode">
+        <label class="text-sm font-semibold text-slate-600" for="encode-url">Original URL</label>
+        <input
+          id="encode-url"
+          name="url"
+          type="url"
+          placeholder="https://example.com/launch"
+          required
+          class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm transition focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60"
+        >
+        <label class="text-sm font-semibold text-slate-600" for="encode-expiration">Expiration</label>
+        <select
+          id="encode-expiration"
+          name="expires_in_days"
+          class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm transition focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60"
+        >
+          <option value="30" selected>1 month</option>
+          <option value="90">3 months</option>
+          <option value="365">1 year</option>
+          <option value="never">Never</option>
+        </select>
+        <button type="submit" class="w-full rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold uppercase tracking-widest text-amber-100 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl">
+          Shorten
+        </button>
+      </form>
+      <div class="mt-6 min-h-[72px] rounded-2xl border border-slate-100 bg-amber-50/70 p-4 text-sm text-slate-700 break-words" data-shortener-target="encodeResult">
+        <% if @result %>
+          <p class="text-xs font-semibold uppercase tracking-[0.3em] text-slate-500">Short URL</p>
+          <a class="mt-2 block max-w-full break-words whitespace-normal text-base font-semibold text-slate-900" href="<%= @result[:short_url] %>" target="_blank" rel="noopener"><%= @result[:short_url] %></a>
+          <p class="mt-2 text-xs text-slate-500">
+            Expires: <%= @result[:expires_at] ? Time.iso8601(@result[:expires_at]).strftime("%b %d, %Y") : "Never" %>
+          </p>
+        <% end %>
+      </div>
+    </section>
+
+    <section class="rounded-3xl border border-slate-200 bg-white/90 p-8 shadow-xl backdrop-blur">
+      <h2 class="text-2xl font-semibold text-slate-900">Decode</h2>
+      <form class="mt-6 space-y-4" data-action="submit->shortener#decode">
+        <label class="text-sm font-semibold text-slate-600" for="decode-url">Short URL</label>
+        <input
+          id="decode-url"
+          name="short_url"
+          type="text"
+          placeholder="https://short.est/GeAi9K"
+          required
+          class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 shadow-sm transition focus:border-sky-400 focus:outline-none focus:ring-4 focus:ring-sky-200/60"
+        >
+        <button type="submit" class="w-full rounded-2xl border-2 border-slate-900 px-5 py-3 text-sm font-semibold uppercase tracking-widest text-slate-900 transition hover:-translate-y-0.5 hover:bg-slate-900 hover:text-amber-100">
+          Decode
+        </button>
+      </form>
+      <div class="mt-6 min-h-[72px] rounded-2xl border border-slate-100 bg-sky-50/70 p-4 text-sm text-slate-700 break-words" data-shortener-target="decodeResult"></div>
+    </section>
+  </div>
+</div>
