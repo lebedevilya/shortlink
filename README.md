@@ -56,27 +56,9 @@ Expiration defaults to 1 month. Override it with `APP_DEFAULT_EXPIRATION_DAYS`,
 use `expires_in_days`/`expires_at` per request, or `"never"`/`"infinity"` for
 non-expiring links.
 
+Rate limiting defaults to 100 requests per 60 seconds per IP. Override with
+`APP_RATE_LIMIT_MAX_REQUESTS` and `APP_RATE_LIMIT_WINDOW_SECONDS`.
+
 ## Run Instructions
 
 See `RUNBOOK.md`.
-
-## Security Notes (Attack Vectors)
-
-- **Enumeration**: predictable short codes invite scraping. Mitigate with longer
-  codes, rate limiting, and monitoring.
-- **Abuse & phishing**: shortened links can hide malicious destinations. Add
-  abuse reporting, allow/deny lists, and optional link previews.
-- **Input validation**: accept only HTTP/HTTPS URLs and reject malformed input.
-- **Denial of service**: large payloads or rapid POSTs can overwhelm the app.
-  Add throttling, request size limits, and WAF rules.
-- **Open redirect reputational risk**: if you add a redirect endpoint later,
-  you become a vector for spam campaigns. Add abuse checks and optionally
-  safe-browsing integrations.
-
-## Scalability Notes
-
-- Move persistence to Postgres and add read replicas for high decode traffic.
-- Add a Redis cache for hot short codes and set TTLs to reduce DB reads.
-- Partition/shard by short_code prefix if the table grows large.
-- Use background jobs for analytics, link checks, and abuse scanning.
-- Put the API behind a CDN/edge cache for popular short URLs.

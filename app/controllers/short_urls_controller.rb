@@ -1,4 +1,8 @@
 class ShortUrlsController < ApplicationController
+  rate_limit to: AppConfig.rate_limit_max_requests.to_i,
+             within: AppConfig.rate_limit_window_seconds.to_i.seconds,
+             only: %i[encode decode],
+             with: -> { render_error("rate limit exceeded", status: :too_many_requests) }
   protect_from_forgery with: :exception
   skip_before_action :verify_authenticity_token, if: -> { request.format.json? }
 
@@ -59,20 +63,6 @@ class ShortUrlsController < ApplicationController
     end
   end
 
-  def extract_code(raw_short_url)
-    text = raw_short_url.to_s.strip
-    return if text.empty?
-    return text if text.match?(/\A[0-9A-Za-z]+\z/)
-
-    uri = URI.parse(text)
-    path = uri.path.to_s
-    return if path.empty?
-
-    path.split("/").reject(&:empty?).last
-  rescue URI::InvalidURIError
-    nil
-  end
-
   def full_short_url(code)
     "#{short_url_host}/#{code}"
   end
@@ -80,4 +70,5 @@ class ShortUrlsController < ApplicationController
   def short_url_host
     AppConfig.short_url_host.presence || request.base_url
   end
+
 end

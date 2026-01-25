@@ -1,6 +1,17 @@
 require "rails_helper"
 
 RSpec.describe "ShortUrls", type: :request do
+  before(:all) do
+    ShortUrlsController.rate_limit to: 5,
+                                   within: 60.seconds,
+                                   only: %i[encode decode],
+                                   with: -> { render_error("rate limit exceeded", status: :too_many_requests) }
+  end
+
+  before do
+    Rails.cache.clear
+  end
+
   describe "POST /encode" do
     it "returns a shortened url" do
       post "/encode", params: { url: "https://example.com/docs" }, as: :json
@@ -26,6 +37,20 @@ RSpec.describe "ShortUrls", type: :request do
       expect(response).to have_http_status(:ok)
       body = JSON.parse(response.body)
       expect(body["expires_at"]).to be_nil
+    end
+
+    it "rate limits repeated requests" do
+      limit = 5
+
+      limit.times do
+        post "/encode", params: { url: "https://example.com/docs" }, as: :json
+      end
+
+      post "/encode", params: { url: "https://example.com/docs" }, as: :json
+
+      expect(response).to have_http_status(:too_many_requests)
+      body = JSON.parse(response.body)
+      expect(body["error"]).to eq("rate limit exceeded")
     end
   end
 
