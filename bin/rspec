@@ -2,4 +2,5 @@
 require_relative "../config/boot"
 require "rspec/core"
 
-exit RSpec::Core::Runner.invoke
+exit_code = RSpec::Core::Runner.run(ARGV, $stderr, $stdout)
+exit exit_code
