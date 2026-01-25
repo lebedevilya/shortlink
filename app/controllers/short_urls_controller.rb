@@ -70,5 +70,4 @@ class ShortUrlsController < ApplicationController
   def short_url_host
     AppConfig.short_url_host.presence || request.base_url
   end
-
 end
