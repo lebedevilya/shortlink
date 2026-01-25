@@ -9,14 +9,14 @@
 ## Setup
 
 ```bash
-rbenv exec bundle install
-rbenv exec rails db:prepare
+bundle install
+rails db:prepare
 ```
 
 ## Run the app
 
 ```bash
-APP_SHORT_URL_HOST=http://localhost:3000 APP_DEFAULT_EXPIRATION_DAYS=30 rbenv exec rails server
+rails s
 ```
 
 Open `http://localhost:3000` for the UI.
@@ -26,7 +26,7 @@ Open `http://localhost:3000` for the UI.
 For live rebuilds, run Tailwind in another terminal:
 
 ```bash
-rbenv exec rails tailwindcss:watch
+rails tailwindcss:watch
 ```
 
 If you have `foreman` installed, you can also use:
@@ -38,5 +38,5 @@ bin/dev
 ## Run tests
 
 ```bash
-rbenv exec rspec
+rspec
 ```
