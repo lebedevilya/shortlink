@@ -21,4 +21,4 @@
 .env
 .env.*
 !/config/credentials.yml.enc
-!/config/master.key
+config/master.key
